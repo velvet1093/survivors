@@ -33,7 +33,7 @@
 .shell .hero-showcase .showcase-floor{position:absolute;left:50%;bottom:22px;width:220px;height:30px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 35%,transparent),transparent 70%)}
 .shell .hero-showcase .showcase-glow{position:absolute;left:50%;top:46%;width:240px;height:240px;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed color-mix(in srgb,var(--accent) 26%,transparent)}
 .shell .hero-showcase .showcase-portrait{position:absolute;left:50%;bottom:28px;width:auto;height:auto;transform:translateX(-50%);border:0;background:none;display:block}
-.shell .hero-showcase .showcase-portrait>svg{display:block;width:196px;height:266px;max-width:none;image-rendering:pixelated;filter:drop-shadow(0 8px 0 #0b0b1444);overflow:hidden}
+.shell .hero-showcase .showcase-portrait>svg{display:block;width:220px;height:266px;max-width:none;image-rendering:pixelated;filter:drop-shadow(0 8px 0 #0b0b1444);overflow:hidden}
 /* Each pose sits 96 SVG units apart, with a gutter outside the 76-unit viewport. */
 @media (prefers-reduced-motion:no-preference){
  .showcase-portrait .profile-frames{animation:profile-poses 4.8s steps(1,end) infinite}
@@ -94,7 +94,7 @@
  .shell .hero-showcase .hero-showcase-top{grid-template-columns:1fr;grid-template-areas:none}
  .shell .hero-showcase .showcase-stage,.shell .hero-showcase .profile-identity,.shell .hero-showcase .hero-stats,.shell .hero-showcase .profile-change{grid-area:auto}
  .shell .hero-showcase .showcase-stage{height:250px;min-height:0;border-radius:12px 12px 0 0}
- .shell .hero-showcase .showcase-portrait>svg{width:166px;height:225px}
+ .shell .hero-showcase .showcase-portrait>svg{width:188px;height:225px}
  .shell .hero-showcase .showcase-number{font-size:72px}
  .shell .hero-showcase .profile-identity{padding:0 16px}
  .shell .hero-showcase .profile-identity h2{font-size:38px}
@@ -104,4 +104,9 @@
  .shell .hero-showcase .profile-content{display:block;padding:16px}
  .shell .hero-showcase .profile-equipment{margin-top:16px}
  .shell .hero-showcase .requip-profile .requip-forms{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.shell .hero-showcase .showcase-portrait>svg,
+.skin-viewer-sprite>svg {
+  filter:url(#cardstock) drop-shadow(2px 5px 2px #14091266);
 }

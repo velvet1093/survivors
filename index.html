@@ -1,2 +1,10 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#10101a"/><title>Anime Survivors — Enter the Rift</title></head><body><div id="app"></div><script type="module" src="/src/main.js"></script></body></html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#10101a"/><title>Anime Survivors — Enter the Rift</title></head><body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <filter id="cardstock" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".64" numOctaves="3" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+    <feComposite in2="SourceGraphic" operator="in"/>
+    <feComposite in2="SourceGraphic" operator="arithmetic" k2=".14" k3=".93"/>
+  </filter>
+</svg><div id="app"></div><script type="module" src="/src/main.js"></script></body></html>

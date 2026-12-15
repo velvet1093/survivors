@@ -1,3 +1,4 @@
+import {paperBitmap,paperSvg} from './paper-art.js';
 import {NODE_TYPES,ASCENT_ACTS,ASCENT_FLOORS} from './ascent.js';
 import {MAPS,CHARACTERS} from './game.js';
 import {ENEMIES,BOSSES} from './enemies.js';
@@ -48,16 +49,16 @@ const STATUS_INFO={
 };
 const ui={selected:null,node:null,pile:null,lastFx:0,combatKey:null,menu:false,pickFor:null,busy:false};
 const sprites=new Map();
-function sprite(key,make){if(!sprites.has(key))sprites.set(key,`<svg viewBox="0 0 56 76" shape-rendering="crispEdges" aria-hidden="true">${pixelsSvg(make())}</svg>`);return sprites.get(key);}
-const heroSprite=(run,attack=false)=>sprite(`h:${run.heroId}:${run.skin}:${attack}`,()=>characterPixels(run.heroId,{skin:run.skin,attack,frame:attack?1:0}));
+function sprite(key,make,render=pixelsSvg){if(!sprites.has(key))sprites.set(key,`<svg viewBox="0 0 56 76" shape-rendering="crispEdges" aria-hidden="true">${render(make())}</svg>`);return sprites.get(key);}
+const heroSprite=(run,attack=false)=>sprite(`h:${run.heroId}:${run.skin}:${attack}`,()=>characterPixels(run.heroId,{skin:run.skin,attack,frame:attack?1:0}),paperSvg);
 // Idle loops: every frame of a sprite drawn side by side into one strip, played with
 // CSS steps(). The delay follows a shared clock so a re-render never restarts a loop.
 const strips=new Map();
-function strip(key,frames,{height=76,offsets=[]}={}){
+function strip(key,frames,{height=76,offsets=[],paper=false}={}){
  if(strips.has(key))return strips.get(key);
  let url='';
  try{const canvas=document.createElement('canvas');canvas.width=56*frames.length;canvas.height=height;const g=canvas.getContext('2d');
-  frames.forEach((pixels,i)=>{const dy=height-76+(offsets[i]||0);for(const run of pixelRuns(pixels)){g.fillStyle=run.color;g.fillRect(i*56+run.x,run.y+dy,run.width,1);}});url=canvas.toDataURL();}catch{url='';}
+  frames.forEach((pixels,i)=>{const dy=height-76+(offsets[i]||0);if(paper){g.drawImage(paperBitmap(pixels),i*56,dy,56,76);return;}for(const run of pixelRuns(pixels)){g.fillStyle=run.color;g.fillRect(i*56+run.x,run.y+dy,run.width,1);}});url=canvas.toDataURL();}catch{url='';}
  const value={url,n:frames.length,height};strips.set(key,value);return value;
 }
 function animated(value,ms,fallback){
@@ -68,7 +69,7 @@ function animated(value,ms,fallback){
 function heroIdle(run){
  const base={skin:run.skin,pose:run.heroId==='gojo'?'domain':''},order=[0,0,1,1,2,2,3,3,0,0,1,1,2,2,3,3];
  const frames=order.map((frame,i)=>characterPixels(run.heroId,{...base,frame,blink:i===10}));
- return animated(strip(`h:${run.heroId}:${run.skin}`,frames),4000,heroSprite(run));
+ return animated(strip(`h:${run.heroId}:${run.skin}`,frames,{paper:true}),4000,heroSprite(run));
 }
 // Enemies sway through their own animation curves, standing still, played forward then back.
 function foeIdle(e){

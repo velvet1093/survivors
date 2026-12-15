@@ -1,18 +1,19 @@
-import {characterPixels,pilotPixels,pixelsSvg} from './pixel-characters.js';
-import {bowSvg} from './bow.js';
+import {paperSvg} from './paper-art.js';
+import {characterPixels,pilotPixels} from './pixel-characters.js';
+import {bowPixels} from './bow.js';
 const cache=new Map();
 function portraitBody(hero,skin,form,options={}){
   const state={skin,form,...options};
   if(hero.id==='lelouch'){
-    return `<g transform="translate(-14 8) scale(.86)">${pixelsSvg(characterPixels('cc',state))}</g>
-      <g transform="translate(11 3) scale(.9)">${pixelsSvg(characterPixels(hero.id,state))}</g>`;
+    return `<g transform="translate(-14 8) scale(.86)">${paperSvg(characterPixels('cc',state))}</g>
+      <g transform="translate(11 3) scale(.9)">${paperSvg(characterPixels(hero.id,state))}</g>`;
   }
   if(hero.id==='shinji'){
-    return `<g transform="translate(13 -1) scale(.95)">${pixelsSvg(characterPixels(hero.id,state))}</g>
-      <g transform="translate(-8 25) scale(.62)">${pixelsSvg(pilotPixels(state))}</g>`;
+    return `<g transform="translate(13 -1) scale(.95)">${paperSvg(characterPixels(hero.id,state))}</g>
+      <g transform="translate(-8 25) scale(.62)">${paperSvg(pilotPixels(state))}</g>`;
   }
   if(hero.id==='gojo'&&!state.moving&&!state.attack)state.pose='domain';
-  return pixelsSvg(characterPixels(hero.id,state));
+  return paperSvg(characterPixels(hero.id,state));
 }
 
 export function profilePortrait(hero,skin){
@@ -22,7 +23,7 @@ export function profilePortrait(hero,skin){
 export function portrait(c,skin='default',form=c.id==='erza'?3:0,{animated=false}={}){
   const key=[c.id,skin,form,animated].join(':');if(cache.has(key))return cache.get(key);
   const character=portraitBody(c,skin,form);
-  const weapon=c.id==='madoka'?`<g transform="translate(44 45) scale(.72) translate(-34 -38)">${bowSvg()}</g>`:'';
+  const weapon=c.id==='madoka'?`<g transform="translate(44 45) scale(.72) translate(-34 -38)">${paperSvg(bowPixels())}</g>`:'';
   let sprite=character+weapon;
   if(animated){
     const poses=[{blink:true},...[0,1,2,3].map(frame=>({moving:true,frame})),{attack:true,expression:'focused'}];
@@ -35,4 +36,4 @@ export function portrait(c,skin='default',form=c.id==='erza'?3:0,{animated=false
   return art;
 }
 
-export function pilotPortrait(skin='default'){return `<svg class="pilot-avatar" viewBox="10 8 38 40" shape-rendering="crispEdges" aria-hidden="true">${pixelsSvg(pilotPixels({skin}))}</svg>`;}
+export function pilotPortrait(skin='default'){return `<svg class="pilot-avatar" viewBox="10 8 38 40" shape-rendering="crispEdges" aria-hidden="true">${paperSvg(pilotPixels({skin}))}</svg>`;}
