@@ -1,10 +1,10 @@
-import {paperBitmap,paperSvg} from './paper-art.js';
+import {paperHero,paperBitmap,paperSvg} from './paper-art.js';
 import {NODE_TYPES,ASCENT_ACTS,ASCENT_FLOORS} from './ascent.js';
 import {MAPS,CHARACTERS} from './game.js';
 import {ENEMIES,BOSSES} from './enemies.js';
 import {trinketFor,trinketIcon} from './trinkets.js';
 import {icon} from './icons.js';
-import {characterPixels,pixelsSvg,pixelRuns} from './pixel-characters.js';
+import {pixelsSvg,pixelRuns} from './pixel-characters.js';
 import {enemyPixels} from './pixel-enemies.js';
 import {mapPreview} from './pixel-world.js';
 import {enemyMotion} from './enemy-animation.js';
@@ -50,7 +50,7 @@ const STATUS_INFO={
 const ui={selected:null,node:null,pile:null,lastFx:0,combatKey:null,menu:false,pickFor:null,busy:false};
 const sprites=new Map();
 function sprite(key,make,render=pixelsSvg){if(!sprites.has(key))sprites.set(key,`<svg viewBox="0 0 56 76" shape-rendering="crispEdges" aria-hidden="true">${render(make())}</svg>`);return sprites.get(key);}
-const heroSprite=(run,attack=false)=>sprite(`h:${run.heroId}:${run.skin}:${attack}`,()=>characterPixels(run.heroId,{skin:run.skin,attack,frame:attack?1:0}),paperSvg);
+const heroSprite=(run,attack=false)=>sprite(`h:${run.heroId}:${run.skin}:${attack}`,()=>paperHero(run.heroId,{skin:run.skin,attack,frame:attack?1:0}),paperSvg);
 // Idle loops: every frame of a sprite drawn side by side into one strip, played with
 // CSS steps(). The delay follows a shared clock so a re-render never restarts a loop.
 const strips=new Map();
@@ -68,7 +68,7 @@ function animated(value,ms,fallback){
 // Heroes breathe through their four idle frames and blink once per loop.
 function heroIdle(run){
  const base={skin:run.skin,pose:run.heroId==='gojo'?'domain':''},order=[0,0,1,1,2,2,3,3,0,0,1,1,2,2,3,3];
- const frames=order.map((frame,i)=>characterPixels(run.heroId,{...base,frame,blink:i===10}));
+ const frames=order.map((frame,i)=>paperHero(run.heroId,{...base,frame,blink:i===10}));
  return animated(strip(`h:${run.heroId}:${run.skin}`,frames,{paper:true}),4000,heroSprite(run));
 }
 // Enemies sway through their own animation curves, standing still, played forward then back.

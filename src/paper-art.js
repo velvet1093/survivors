@@ -1,4 +1,5 @@
-import {SPRITE_WIDTH as width, SPRITE_HEIGHT as height} from './pixel-characters.js';
+import {paperDoll} from "./paper-doll.js";
+import {characterPixels, SPRITE_WIDTH as width, SPRITE_HEIGHT as height} from './pixel-characters.js';
 
 // Trace shared cell edges once per pose. SVG portraits and cached canvas frames
 // use the same contours, including holes between limbs and inside accessories.
@@ -87,31 +88,63 @@ function cuts(pixels) {
   return result;
 }
 
+export function paperHero(id,state) {
+  const pixels=characterPixels(id,state);
+  const pieces=paperDoll(pixels,id,state);
+  return pieces ? {pieces} : pixels;
+}
+
+function pieceSvg({fill,path,x,y,angle,sx,raised}) {
+  const shadow=raised ? `<path fill="#40112a" opacity=".23" transform="translate(.18 .54)" d="${path}"/>` : '';
+  return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${sx} 1)">${shadow}<path fill="${fill}" d="${path}"/></g>`;
+}
+
 export function paperSvg(pixels) {
+  if(pixels.pieces)return `<g shape-rendering="geometricPrecision">${pixels.pieces.map(pieceSvg).join('')}</g>`;
   const {outline,layers} = cuts(pixels);
   const pieces = layers.map(({color,path,raised}) => {
     const shadow = raised ? `<path transform="translate(.32 .85)" fill="#391426" opacity=".32" d="${path}"/>` : '';
     return `${shadow}<path fill="${color}" stroke="${color}" stroke-width=".4" d="${path}"/>`;
   }).join('');
   return `<g shape-rendering="geometricPrecision" stroke-linejoin="round">
-    <path fill="#794338" stroke="#794338" stroke-width="1.6" transform="translate(.35 1)" d="${outline}"/>
-    <path fill="#804948" stroke="#ffeac9" stroke-width="1.45" d="${outline}"/>
+
+    <path fill="#804948" stroke="#804948" stroke-width=".22" d="${outline}"/>
     ${pieces}
     <path fill="#ffcf91" opacity=".09" d="${outline}"/>
   </g>`;
 }
 
 export function paperBitmap(pixels) {
-  const {outline,layers} = cuts(pixels);
   const canvas = document.createElement('canvas');
   canvas.width = width * 2;
   canvas.height = height * 2;
   const ctx = canvas.getContext('2d');
   ctx.scale(2,2);
   ctx.lineJoin = 'round';
+  if(pixels.pieces){
+    for(const {fill,path,x,y,angle,sx,raised} of pixels.pieces){
+      const piece=new Path2D(path);
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(angle*Math.PI/180);
+      ctx.scale(sx,1);
+      if(raised){
+        ctx.save();
+        ctx.translate(.18,.54);
+        ctx.fillStyle='#40112a3b';
+        ctx.fill(piece);
+        ctx.restore();
+      }
+      ctx.fillStyle=fill;
+      ctx.fill(piece);
+      ctx.restore();
+    }
+    return canvas;
+  }
+  const {outline,layers} = cuts(pixels);
   const silhouette = new Path2D(outline);
-  ctx.strokeStyle = '#ffeac9';
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = '#804948';
+  ctx.lineWidth = .22;
   ctx.stroke(silhouette);
   ctx.fillStyle = '#804948';
   ctx.fill(silhouette);

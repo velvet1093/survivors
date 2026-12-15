@@ -1,5 +1,5 @@
-import {paperSvg} from './paper-art.js';
-import {characterPixels,pilotPixels} from './pixel-characters.js';
+import {paperHero,paperSvg} from './paper-art.js';
+import {pilotPixels} from './pixel-characters.js';
 import {SKINS,skinFor} from './skins.js';
 
 // Full-screen outfit browser: swipe or step through a hero's skins, play their idle,
@@ -21,7 +21,7 @@ function poseOptions(hero,pose,tick){
 export function skinFrame(hero,skinId,pose='idle',tick=0){
  const o={...poseOptions(hero,pose,tick),skin:skinId};
  // Shinji's portrait shows the pilot beside the Evangelion unit, as on the select screen.
- const body=hero.id==='shinji'?`<g transform="translate(10 -2) scale(.95)">${paperSvg(characterPixels('shinji',o))}</g><g transform="translate(-6 30) scale(.62)">${paperSvg(pilotPixels({skin:skinId,blink:o.blink}))}</g>`:paperSvg(characterPixels(hero.id,o));
+ const body=hero.id==='shinji'?`<g transform="translate(10 -2) scale(.95)">${paperSvg(paperHero('shinji',o))}</g><g transform="translate(-6 30) scale(.62)">${paperSvg(pilotPixels({skin:skinId,blink:o.blink}))}</g>`:paperSvg(paperHero(hero.id,o));
  return `<svg viewBox="0 0 56 76" shape-rendering="crispEdges" aria-hidden="true">${body}</svg>`;
 }
 export function showSkinViewer(host,{hero,profile,startId,reducedMotion=false,onEquip,onClose}){
