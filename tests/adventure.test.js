@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newRun,enterRoom,advance,choices,nextRoom,rooms} from '../src/adventure.js';
+import {newRun,enterRoom,advance,choices,nextRoom,readAdventure,saveAdventure,rooms} from '../src/adventure.js';
+import {ENEMIES,BOSSES} from '../src/enemies.js';
 import {sanitizeProfile} from '../src/progression.js';
 
 function play(g,seconds,held=[],press=[]){
@@ -76,4 +77,37 @@ test('death ends the room and a fresh run has no relics',()=>{
   assert.equal(g.phase,'dead');
   assert.equal(g.run.hp,0);
   assert.deepEqual(newRun('normal').items,[]);
+});
+
+
+test('Bellfall uses roster enemies throughout the route',()=>{
+  const run={...newRun('normal','madoka','goddess'),seed:451};
+  for(let room=0;room<rooms.length;room++){
+    const g=enterRoom({...run,room});
+    assert.equal(g.appearance.hero.id,'madoka');
+    assert.equal(g.appearance.outfit.id,'goddess');
+    for(const foe of g.foes){
+      const source=ENEMIES[foe.archetype]||BOSSES[foe.archetype];
+      assert.ok(source,foe.archetype);
+      assert.equal(source.name,foe.name);
+    }
+    if(g.boss)assert.equal(g.foes[0].archetype,'ryuma');
+  }
+});
+
+test('legacy checkpoints pick up the equipped hero and later retain that selection',context=>{
+  const data=new Map();
+  const storage={getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)};
+  const previous=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  Object.defineProperty(globalThis,'localStorage',{value:storage,configurable:true});
+  context.after(()=>{
+    if(previous)Object.defineProperty(globalThis,'localStorage',previous);
+    else delete globalThis.localStorage;
+  });
+  const legacy={seed:451,difficulty:'normal',room:1,hp:60,charges:1,kills:8,items:[1]};
+  assert.ok(saveAdventure(legacy));
+  const adopted=readAdventure('madoka','goddess');
+  assert.deepEqual(adopted,{...legacy,heroId:'madoka',skin:'goddess'});
+  assert.ok(saveAdventure(adopted));
+  assert.deepEqual(readAdventure('erza','default'),adopted);
 });

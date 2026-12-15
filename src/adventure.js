@@ -1,4 +1,7 @@
 import {difficultyFor} from './difficulty.js';
+import {CHARACTERS} from './game.js';
+import {SKINS,skinFor} from './skins.js';
+import {ENEMIES,BOSSES} from './enemies.js';
 
 export const rooms = ['Hushwater', 'The Spillway', 'Ember Gallery', 'Cinder Steps', 'The Belfry', 'Crown of Bells'];
 export const relics = [
@@ -11,22 +14,42 @@ export const relics = [
   ['Sun flask','Refill your flask and add one charge.'],
   ['Echo string','Extend your reach by 13.']
 ];
+export const adventureBoss=BOSSES.ryuma;
+
+const encounters=[
+  {guard:['gravezombie','coffincrawler'],brute:['shadowstitch'],wisp:['lanternwisp','hollowghost']},
+  {guard:['possessedknight','apostlehound'],brute:['shadowstitch','vulcan'],wisp:['wingedapostle']},
+  {guard:['tombsentinel','possessedknight'],brute:['shadowstitch'],wisp:['lanternwisp','hollowghost']}
+];
+
+export function adventureHero(heroId,skin){
+  const hero=CHARACTERS.find(candidate=>candidate.id===heroId)||CHARACTERS[0];
+  const outfit=skinFor(hero.id,skin);
+  return {hero,outfit};
+}
+
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const checkpoint='survivors-bellfall-v1';
 const random=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
 
-export function newRun(difficulty){
-  return {seed:random(1,2147483646),difficulty:difficultyFor(difficulty).id,room:0,hp:100,charges:1,kills:0,items:[]};
+export function newRun(difficulty,heroId,skin){
+  const {hero,outfit}=adventureHero(heroId,skin);
+  return {seed:random(1,2147483646),difficulty:difficultyFor(difficulty).id,
+    heroId:hero.id,skin:outfit.id,room:0,hp:100,charges:1,kills:0,items:[]};
 }
 
-export function readAdventure(){
+export function readAdventure(selectedHero,selectedSkin){
   try{
     const run=JSON.parse(localStorage.getItem(checkpoint));
-    if(!run || !Number.isInteger(run.seed) || !Number.isInteger(run.room) || !rooms[run.room] || !Array.isArray(run.items) ||
+    if(!run || !Number.isSafeInteger(run.seed) || run.seed<1 || run.seed>2147483646 || !Number.isInteger(run.room) || !rooms[run.room] || !Array.isArray(run.items) ||
       run.items.length!==run.room || !run.items.every(i=>Number.isInteger(i)&&relics[i]) ||
       ![run.hp,run.charges,run.kills].every(n=>Number.isSafeInteger(n)&&n>=0) || !run.hp ||
       difficultyFor(run.difficulty).id!==run.difficulty)return null;
-    return run;
+    // Versions with the courier had no hero preference. Adopt the active
+    // selection on resume without losing the route, relics or current room.
+    const heroId=Object.hasOwn(SKINS,run.heroId)?run.heroId:selectedHero;
+    const {hero,outfit}=adventureHero(heroId,heroId===run.heroId?run.skin:selectedSkin);
+    return {...run,heroId:hero.id,skin:outfit.id};
   }catch{return null;}
 }
 
@@ -71,9 +94,14 @@ export function enterRoom(run){
     ledges.push(ledge);
     return ledge;
   }
+  const roster=encounters[Math.floor(run.room/2)];
+  let enemyIndex=0;
   function spawn(ledge,kind,offset){
+    const options=roster[kind];
+    const archetype=kind==='boss'?'ryuma':options[(run.seed+enemyIndex++)%options.length];
+    const {color,name}=ENEMIES[archetype]||BOSSES[archetype];
     const hp=Math.round(({wisp:21,guard:37,brute:64,boss:390}[kind]+run.room*5)*difficulty.hp);
-    foes.push({kind,x:ledge.x+offset,y:ledge.y-(kind==='wisp'?23:0),ledge,hp,max:hp,dir:-1,
+    foes.push({kind,archetype,name,color,x:ledge.x+offset,y:ledge.y-(kind==='wisp'?23:0),ledge,hp,max:hp,dir:-1,
       recovery:roll(6,14)/10,wind:0,flash:0,phase:roll(0,6),turn:0});
   }
   let last=platform(0,211,230,true);
@@ -103,7 +131,8 @@ export function enterRoom(run){
     }
     last=platform(last.x+last.w+42,207,142,true);
   }
-  return {run,boss,difficulty,player,ledges,foes,loot,vents,bullets:[],dust:[],time:0,
+  const appearance=adventureHero(run.heroId,run.skin);
+  return {run,appearance,boss,difficulty,player,ledges,foes,loot,vents,bullets:[],dust:[],time:0,
     respawn:ledges[0],width:last.x+last.w,gate:last.x+last.w-53,gateY:last.y,phase:'play'};
 }
 
@@ -196,10 +225,13 @@ function enemyTurn(g,e,dt,sound){
   const range=boss?66:heavy?44:32;
   const enraged=boss&&e.hp<=e.max/2;
   e.flash=Math.max(0,e.flash-dt);
+  e.attack=Math.max(0,(e.attack||0)-dt);
+  e.moving=false;
   if(flying)e.y=e.ledge.y-21+Math.sin(g.time*3+e.phase)*10;
   if(e.wind>0){
     e.wind=Math.max(0,e.wind-dt);
     if(e.wind)return;
+    e.attack=.22;
     if(e.ranged){
       const speed=(boss?126:98)*d.projectileSpeed;
       const y=e.y-(boss?29:10);
@@ -221,7 +253,9 @@ function enemyTurn(g,e,dt,sound){
   if(distance>(boss?540:234))return;
   if(!flying&&distance>range*.7){
     const speed=(boss?62:heavy?26:40)*d.speed;
-    e.x=clamp(e.x+e.dir*speed*dt,e.ledge.x+12,e.ledge.x+e.ledge.w-12);
+    const x=clamp(e.x+e.dir*speed*dt,e.ledge.x+12,e.ledge.x+e.ledge.w-12);
+    e.moving=x!==e.x;
+    e.x=x;
   }
   if(e.recovery>0)return;
   e.ranged=flying||boss&&(distance>range||Math.abs(e.y-p.y)>48||e.turn%3===2);

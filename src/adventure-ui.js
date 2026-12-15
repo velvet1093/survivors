@@ -1,19 +1,24 @@
-import {advance,choices,enterRoom,newRun,nextRoom,readAdventure,relics,rooms,saveAdventure} from './adventure.js';
+import {advance,adventureBoss,adventureHero,choices,enterRoom,newRun,nextRoom,readAdventure,relics,rooms,saveAdventure} from './adventure.js';
 import {drawAdventure} from './adventure-art.js';
 import './adventure.css';
 
-export function adventureLobby(host,launch){
-  const saved=readAdventure();
+export function adventureLobby(host,{heroId,skin,launch}){
+  const saved=readAdventure(heroId,skin);
+  const {hero,outfit}=adventureHero(heroId,skin);
+  const savedLook=saved&&adventureHero(saved.heroId,saved.skin);
   host.querySelector('.shell').classList.add('bellfall-menu');
   host.querySelector('.difficulty-picker p').textContent='Sets enemy health, damage and speed for new adventures.';
   host.querySelector('.difficulty-picker').insertAdjacentHTML('afterend',`
     <section class="bellfall-banner">
       <div><span>ADVENTURE &nbsp; / &nbsp; ACTION PLATFORMER</span>
       <h2>Bellfall</h2>
-      <p>Guide the courier across six shifting ruins. Defeat every guard, enter the glowing gate and choose a relic. Death ends the run.</p>
-      <p>Progress saves on this device at the start of each room.</p>
+      <p>Clear six shifting ruins with your chosen hero. Defeat every enemy, enter the gate, and choose a relic.</p>
+      <p>Selected for a new run <strong>${hero.name} · ${outfit.name}</strong></p>
+      ${saved?`<p>Checkpoint <strong>${savedLook.hero.name} · ${savedLook.outfit.name}</strong></p>`:''}
+      <p>Progress saves on this device at the start of each room. Death ends the run.</p>
       <button id="bellfall-play" type="button">${saved?'Continue · '+rooms[saved.room]+' · '+saved.difficulty:'Start adventure'}</button>
-      ${saved?'<button id="bellfall-new" type="button">New run</button>':''}</div>
+      ${saved?'<button id="bellfall-new" type="button">New run</button>':''}
+      <a href="#character-select">Choose hero or outfit</a></div>
     </section>`);
   host.querySelector('#bellfall-play').onclick=()=>launch(saved);
   const fresh=host.querySelector('#bellfall-new');
@@ -28,18 +33,19 @@ const bindings={
   KeyK:'roll',ShiftLeft:'roll',ShiftRight:'roll',KeyQ:'heal'
 };
 
-export function playAdventure(host,{saved,difficulty,onExit,audioPlayer,reduced}){
+export function playAdventure(host,{saved,difficulty,heroId,skin,onExit,audioPlayer,reduced}){
   const audio=effect=>audioPlayer.effect(effect);
   const events=new AbortController();
   const listen=(target,type,handler)=>target.addEventListener(type,handler,{signal:events.signal});
-  let g=enterRoom(saved||newRun(difficulty));
+  let g=enterRoom(saved||newRun(difficulty,heroId,skin));
+  const heroName=g.appearance.hero.name;
   let durable=saveAdventure(g.run);
   let last=performance.now(),frame,elapsed=0;
   const controls=new Map(),tap=new Set();
   host.innerHTML=`<section class="bellfall-game" aria-label="Bellfall adventure">
     <canvas aria-label="Side-scrolling platform adventure"></canvas>
     <div class="bellfall-hud">
-      <div class="bf-vitals"><strong></strong><div><i></i></div><span></span></div>
+      <div class="bf-vitals"><span class="bf-hero">${heroName}</span><strong></strong><div><i></i></div><span class="bf-supplies"></span></div>
       <div class="bf-room"><strong></strong><span></span></div>
       <button class="bf-pause" aria-label="Pause adventure"></button>
     </div>
@@ -63,9 +69,9 @@ export function playAdventure(host,{saved,difficulty,onExit,audioPlayer,reduced}
     g.hudKey=hudKey;
     find('.bf-vitals strong').textContent=run.hp+' / '+p.max+' HP';
     find('.bf-vitals i').style.width=(run.hp/p.max*100)+'%';
-    find('.bf-vitals span').textContent='Flask × '+run.charges+'  ·  '+(p.recovery?'Roll '+p.recovery.toFixed(1)+'s':'Roll ready');
-    find('.bf-room strong').textContent=(run.room+1)+' / 6   '+rooms[run.room];
-    let goal=g.boss?'The bell keeper':g.foes.length+' left';
+    find('.bf-supplies').textContent='Flask × '+run.charges+'  ·  '+(p.recovery?'Roll '+p.recovery.toFixed(1)+'s':'Roll ready');
+    find('.bf-room strong').textContent=(run.room+1)+' / '+rooms.length+'   '+rooms[run.room];
+    let goal=g.boss?adventureBoss.name:g.foes.length+' left';
     if(!g.foes.length)goal='Enter the gate ›';
     else if(g.foes.every(e=>e.x<g.player.x-40))goal='‹ '+goal;
     else if(g.foes.every(e=>e.x>g.player.x+40))goal+=' ›';
@@ -87,7 +93,7 @@ export function playAdventure(host,{saved,difficulty,onExit,audioPlayer,reduced}
     clear();
     audioPlayer.setScene({playing:false,paused:true});
     overlay.hidden=false;
-    overlay.innerHTML=`<section role="dialog" aria-label="${title}" aria-modal="true"><small>BELLFALL &nbsp; / &nbsp; ${g.run.room+1} OF 6</small><h2>${title}</h2>
+    overlay.innerHTML=`<section role="dialog" aria-label="${title}" aria-modal="true"><small>BELLFALL &nbsp; / &nbsp; ${g.run.room+1} OF ${rooms.length}</small><h2>${title}</h2>
       <p>${description}</p><div class="bf-actions"></div></section>`;
     const group=find('.bf-actions');
     for(const [label,detail,action] of actions){
@@ -117,9 +123,9 @@ export function playAdventure(host,{saved,difficulty,onExit,audioPlayer,reduced}
     const won=g.phase==='won';
     saveAdventure(null);
     audio(won?'ultimate':'hit');
-    dialog(won?'The bells ring again':'Courier fallen',
+    dialog(won?'The bells ring again':'Run ended',
       `${rooms[g.run.room]} · ${g.run.kills} defeated · ${g.run.items.length} relics<br>${won?'All six rooms cleared.':'A new route awaits.'}`,
-      [['New run','',()=>changeRoom(newRun(g.run.difficulty))],['Return to lobby','',exit]]);
+      [['New run','',()=>changeRoom(newRun(g.run.difficulty,g.run.heroId,g.run.skin))],['Return to lobby','',exit]]);
   }
   function press(id,key){
     if(g.phase!=='play')return;
