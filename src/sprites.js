@@ -1,12 +1,10 @@
-import {paperBow} from './paper-doll.js';
-import {paperHero,paperBitmap} from './paper-art.js';
 import {drawAtFieldShield} from './eva-effects.js';
 import {drawCastOrb} from './gojo-effects.js';
 import {drawLawWings} from './madoka-effects.js';
 import {hasStatus} from './status.js';
 import {faceState} from './expressions.js';
 import {enemyPixels} from './pixel-enemies.js';
-import {pixelRuns,SPRITE_WIDTH,SPRITE_HEIGHT,HERO_SCALE,HERO_FOOT} from './pixel-characters.js';
+import {characterPixels,pixelRuns,SPRITE_WIDTH,SPRITE_HEIGHT,HERO_SCALE,HERO_FOOT} from './pixel-characters.js';
 import {bowPose,bowPixels,BOW_SCALE,BOW_ANCHOR} from './bow.js';
 import {enemyMotion} from './enemy-animation.js';
 import {drawGawain} from './lelouch-effects.js';
@@ -17,22 +15,14 @@ function bitmap(pixels){const canvas=document.createElement('canvas');canvas.wid
 function heroFrame(p,time){
   const frame=p.reducedMotion&&p.pose==='berserk'?0:p.moving?Math.floor((p.walk||0)*2/Math.PI)%4:Math.floor(time*2)%4,pose=p.pose||(p.id==='gojo'&&!p.moving?'domain':''),attack=(p.attackTimer||0)>.08,face=faceState(p,time);
   const evolved=p.fusions?.pallet==='positron'&&p.id==='shinji'?'longinus':p.fusions?.odmblades==='scoutassault'&&p.id==='eren'?'thunderspears':'';
-  const key=[p.id,frame,!!p.moving,pose,attack,face.expression,face.blink,p.skin,p.form,evolved].join(':');if(!heroFrames.has(key))heroFrames.set(key,paperBitmap(paperHero(p.id,{aimed: p.id==='madoka',frame,moving:!!p.moving,pose,attack,...face,skin:p.skin,form:p.form,evolved})));return heroFrames.get(key);
+  const key=[p.id,frame,!!p.moving,pose,attack,face.expression,face.blink,p.skin,p.form,evolved].join(':');if(!heroFrames.has(key))heroFrames.set(key,bitmap(characterPixels(p.id,{frame,moving:!!p.moving,pose,attack,...face,skin:p.skin,form:p.form,evolved})));return heroFrames.get(key);
 }
+function pixelArm(c,x0,y0,x1,y1,color){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);c.fillStyle=color;for(let i=0;i<=n;i++)c.fillRect(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),2,2);}
 function drawBow(c,p,x,y,scale){
-  const pose=bowPose({...p,x,y}),variant=p.fusions?.rosebow==='salvation'?'salvation':'base',key=variant+':'+pose.pull;pose.grip={x:x+(pose.grip.x-x)*scale,y:y+(pose.grip.y-y)*scale};if(!bowFrames.has(key))bowFrames.set(key,paperBitmap(variant==='base'?paperBow(pose.pull):bowPixels(pose.pull,variant)));
+  const pose=bowPose({...p,x,y}),variant=p.fusions?.rosebow==='salvation'?'salvation':'base',key=variant+':'+pose.pull;pose.grip={x:x+(pose.grip.x-x)*scale,y:y+(pose.grip.y-y)*scale};if(!bowFrames.has(key))bowFrames.set(key,bitmap(bowPixels(pose.pull,variant)));
   // The bow is drawn in world aim space, outside the body's left/right mirror.
-  c.save();
-  c.strokeStyle='#ffdeb9';
-  c.lineCap='round';
-  c.lineWidth=3.2*scale;
-  c.beginPath();
-  c.moveTo(x+(Math.cos(pose.angle)<0?-5:5)*scale,y-32*scale);
-  c.lineTo(pose.grip.x,pose.grip.y);
-  c.stroke();
-  oval(c,pose.grip.x,pose.grip.y,2*scale,2.3*scale,'#fff2e7');
-  c.restore();
-  c.save();c.translate(pose.grip.x,pose.grip.y);c.rotate(pose.angle);c.scale(BOW_SCALE*scale,BOW_SCALE*scale);c.imageSmoothingEnabled=true;c.drawImage(bowFrames.get(key),-BOW_ANCHOR.x,-BOW_ANCHOR.y,SPRITE_WIDTH,SPRITE_HEIGHT);c.restore();
+  pixelArm(c,x+(Math.cos(pose.angle)<0?-7:7)*scale,y-22*scale,pose.grip.x,pose.grip.y,'#fff1e5');
+  c.save();c.translate(pose.grip.x,pose.grip.y);c.rotate(pose.angle);c.scale(BOW_SCALE*scale,BOW_SCALE*scale);c.imageSmoothingEnabled=false;c.drawImage(bowFrames.get(key),-BOW_ANCHOR.x,-BOW_ANCHOR.y);c.restore();
 }
 export function drawHero(c,p,x,y,time,alpha=1,scale=1){
   if(p.id==='lelouch'&&p.pose==='gawain'){drawGawain(c,p,x,y,time,alpha,!!p.reducedMotion);return;}
@@ -42,7 +32,7 @@ export function drawHero(c,p,x,y,time,alpha=1,scale=1){
   if(p.id==='madoka'&&p.pose==='ascend'){
     drawLawWings(c,x,y-30*native,native*1.5,time,!!p.reducedMotion);
   }
-  c.save();c.translate(Math.round(x),Math.round(y));c.scale(facing,1);c.imageSmoothingEnabled=true;c.drawImage(heroFrame(p,time),-HERO_FOOT.x*native,-HERO_FOOT.y*native,SPRITE_WIDTH*native,SPRITE_HEIGHT*native);c.restore();
+  c.save();c.translate(Math.round(x),Math.round(y));c.scale(facing,1);c.drawImage(heroFrame(p,time),-HERO_FOOT.x*native,-HERO_FOOT.y*native,SPRITE_WIDTH*native,SPRITE_HEIGHT*native);c.restore();
   if(p.id==='gojo'&&['blue','red'].includes(p.castKind)&&(p.attackTimer||0)>0)drawCastOrb(c,x+facing*20*native,y-38*native,p.castKind,scale,time);
   if(p.id==='madoka')drawBow(c,p,x,y,scale);
   if(p.id==='naruto'&&p.clone&&(p.attackTimer||0)>.1){oval(c,x+facing*13,y-21,8,8,'#83d7f055');oval(c,x+facing*13,y-21,4,4,'#c5f5ff');}

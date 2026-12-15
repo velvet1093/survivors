@@ -1,0 +1,53 @@
+.mode-card.adventure-mode{--mode:#75e6d5;grid-column:1/-1;background:linear-gradient(100deg,#142336 35%,#18203877),url('./bellfall.webp') center 46%/cover}
+.mode-card.adventure-mode.selected{border-color:#7ff0da}
+.adventure-mode small,.bellfall-banner span,.bf-overlay small{color:#7df5d5}
+.bellfall-menu main>.bellfall-banner~*,.bellfall-menu .selection-dock{display:none!important}
+.bellfall-banner{background:linear-gradient(90deg,#0f1125ed,#101729b0 44%,transparent 83%),url('./bellfall.webp') center/cover;border-radius:14px;margin:20px auto 80px;padding:clamp(22px,5vw,68px);color:white}
+.bellfall-banner>div{max-width:440px}
+.bellfall-banner span,.bf-overlay small{font-weight:800;letter-spacing:2px;font-size:12px}
+.bellfall-banner h2,.bf-overlay h2{font:800 clamp(42px,6vw,78px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:8px 0;color:#fff2d9}
+.bellfall-banner p,.bf-overlay p{font-size:15px;line-height:1.55;color:#e6e7f1}
+.bellfall-banner button,.bellfall-game button{border:1px solid #ffffff36;border-radius:8px;font:700 15px 'DM Sans',sans-serif;background:#1c2038eb;color:#fff;padding:12px 16px;cursor:pointer}
+.bellfall-banner button{margin:12px 6px 0 0}
+.bellfall-banner #bellfall-play,.bf-actions button:first-child{background:#ffce81;color:#201829}
+.bellfall-game{position:fixed;inset:0;background:#12172d;color:#fff;font-family:'DM Sans',sans-serif;touch-action:none;user-select:none;z-index:10;overflow:hidden}
+.bellfall-game canvas{display:block;position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.bellfall-hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:3%;right:3%;display:flex;justify-content:space-between;align-items:start;pointer-events:none}
+.bf-vitals,.bf-room,.bf-help{padding:9px 14px;background:#0f132ad9;border:1px solid #ffffff29;border-radius:8px}
+.bf-room{text-align:center;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.bellfall-hud strong{font:700 20px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:1px}
+.bellfall-hud span{display:block;color:#ffe1a1;font-size:12px;font-weight:700}
+.bf-vitals>div{width:clamp(100px,16vw,220px);height:7px;background:#523550;margin:5px 0}
+.bf-vitals i{display:block;height:100%;background:#6effda}
+.bellfall-game .bf-pause{pointer-events:auto;min-width:44px}
+.bf-help{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap}
+.bf-touch{display:none}
+.bf-overlay:not([hidden]){position:absolute;inset:0;background:#070b1fb8;display:grid;place-items:center;padding:12px;overflow:auto;touch-action:pan-y}
+.bf-overlay section{max-width:495px;width:100%;padding:25px;background:#15172cf7;border:1px solid #685771;border-radius:16px;box-shadow:0 18px 70px #080a1b88}
+.bf-overlay h2{font-size:44px}
+.bf-actions{display:grid;gap:8px}
+.bf-actions button{text-align:left;display:flex;flex-direction:column}
+.bf-actions span{font-size:13px;opacity:.89;font-weight:500}
+.bf-actions button:hover,.bellfall-banner button:hover{filter:brightness(1.18)}
+@media(pointer:coarse),(max-width:800px){
+ .bf-help{display:none}
+ .bf-touch{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:2%;right:2%;display:flex;gap:5px;align-items:center;pointer-events:none}
+ .bf-touch button{pointer-events:auto;touch-action:none;width:clamp(44px,14.6vw,74px);height:clamp(48px,14vw,66px);padding:0;background:#12152dcc;font-size:13px}
+ .bf-touch button:active{background:#427176}
+ .bf-touch [data-key=heal]{margin-left:auto;color:#80fed1}
+ .bf-touch [data-key=strike]{background:#833a40e0}
+ .bf-touch [data-key=jump]{background:#255677dc}
+ .bf-vitals,.bf-room{padding:6px}
+ .bellfall-hud strong{font-size:15px}
+ .bellfall-hud span{font-size:10px}
+ .bf-room{position:static;transform:none}
+ .bellfall-banner{background-position:65% center}
+}
+@media(max-height:500px){
+ .bf-overlay section{padding:14px}.bf-overlay h2{font-size:28px}
+ .bf-overlay p{margin:6px 0}.bf-actions button{padding:8px 12px}
+ .bf-touch button{height:44px}.bf-touch{bottom:4px}
+}
+.bf-pause::before{content:"";display:block;width:5px;height:15px;border-inline:4px solid currentColor;margin:auto}
+.bf-touch [data-key=left]::before,.bf-touch [data-key=right]::before{content:"";display:block;width:10px;height:10px;border:solid currentColor;border-width:3px 3px 0 0;transform:rotate(45deg);margin:auto}
+.bf-touch [data-key=left]::before{transform:rotate(-135deg)}
