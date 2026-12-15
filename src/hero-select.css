@@ -33,9 +33,20 @@
 .shell .hero-showcase .showcase-floor{position:absolute;left:50%;bottom:22px;width:220px;height:30px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 35%,transparent),transparent 70%)}
 .shell .hero-showcase .showcase-glow{position:absolute;left:50%;top:46%;width:240px;height:240px;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed color-mix(in srgb,var(--accent) 26%,transparent)}
 .shell .hero-showcase .showcase-portrait{position:absolute;left:50%;bottom:28px;width:auto;height:auto;transform:translateX(-50%);border:0;background:none;display:block}
-.shell .hero-showcase .showcase-portrait>svg{display:block;width:196px;height:266px;max-width:none;image-rendering:pixelated;filter:drop-shadow(0 8px 0 #0b0b1444);animation:showcase-idle 3.2s ease-in-out infinite}
-@keyframes showcase-idle{50%{transform:translateY(-5px)}}
-@media (prefers-reduced-motion:reduce){.shell .hero-showcase .showcase-portrait>svg{animation:none}}
+.shell .hero-showcase .showcase-portrait>svg{display:block;width:196px;height:266px;max-width:none;image-rendering:pixelated;filter:drop-shadow(0 8px 0 #0b0b1444);overflow:hidden}
+/* Each pose sits 96 SVG units apart, with a gutter outside the 76-unit viewport. */
+@media (prefers-reduced-motion:no-preference){
+ .showcase-portrait .profile-frames{animation:profile-poses 4.8s steps(1,end) infinite}
+}
+@keyframes profile-poses{
+ 0%,16%,49%,66%,91%,100%{transform:translateX(0)}
+ 13%,88%{transform:translateX(-96px)}
+ 25%,37%{transform:translateX(-192px)}
+ 28%,40%{transform:translateX(-288px)}
+ 31%,43%{transform:translateX(-384px)}
+ 34%,46%{transform:translateX(-480px)}
+ 57%{transform:translateX(-576px)}
+}
 .shell .hero-showcase .profile-identity{padding:0 22px}
 .shell .hero-showcase .profile-identity h2{font-size:48px;margin:4px 0 4px;text-transform:uppercase;letter-spacing:.5px}
 .shell .hero-showcase .showcase-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
